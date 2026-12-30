@@ -20,6 +20,10 @@
         });
     in
     {
+      overlays.default = _final: prev: {
+        yt-dlp-auto = packageFor prev.stdenv.hostPlatform.system;
+      };
+
       packages = forSystems (system: {
         default = packageFor system;
         yt-dlp-auto = packageFor system;

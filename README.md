@@ -22,6 +22,22 @@ For a NixOS or Home Manager configuration, add the flake as an input and put
 list. This provides the usual <code>yt-dlp</code> command and accepts its normal
 arguments.
 
+## Nixpkgs overlay
+
+The default overlay exposes `pkgs.yt-dlp-auto` using this flake's nixpkgs
+pin. In a NixOS module with your flake inputs available, use:
+
+~~~nix
+{ inputs, pkgs, ... }:
+{
+  nixpkgs.overlays = [ inputs.nix-yt-dlp-auto.overlays.default ];
+  environment.systemPackages = [ pkgs.yt-dlp-auto ];
+}
+~~~
+
+In a standalone Home Manager configuration, add the same overlay and use
+`home.packages = [ pkgs.yt-dlp-auto ];`.
+
 ## Updates
 
 Extractors can break when sites change. This flake takes yt-dlp from
