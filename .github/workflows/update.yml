@@ -1,4 +1,4 @@
-name: Update nixpkgs
+name: Update yt-dlp
 
 on:
   schedule:
@@ -18,17 +18,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: cachix/install-nix-action@v31
-      - name: Refresh nixpkgs-unstable
-        run: nix flake update nixpkgs
-      - name: Verify and push an updated lockfile
+      - name: Update the pin when the yt-dlp version changes
         run: |
           set -euo pipefail
+          version_attr=".#packages.x86_64-linux.default.version"
+          current_version=$(nix eval --raw "$version_attr")
+          nix flake update nixpkgs
           if git diff --quiet -- flake.lock; then
+            echo "nixpkgs-unstable is already current."
             exit 0
           fi
+
+          candidate_version=$(nix eval --raw "$version_attr")
+          if [[ "$candidate_version" == "$current_version" ]]; then
+            echo "yt-dlp remains at $current_version. Keeping the existing pin."
+            git restore -- flake.lock
+            exit 0
+          fi
+
           nix flake check -L
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add flake.lock
-          git commit -m 'Update nixpkgs-unstable'
+          git commit -m "yt-dlp: update to $candidate_version"
           git push

@@ -27,8 +27,9 @@ arguments.
 Extractors can break when sites change. This flake takes yt-dlp from
 <code>github:NixOS/nixpkgs/nixpkgs-unstable</code> so it can pick up fixes as
 soon as they reach that branch. GitHub Actions checks the branch daily and
-pushes a new lockfile after the package and Referer tests pass. The lockfile
-makes builds reproducible. If you use this as a flake input, run
+updates the lockfile only when the yt-dlp version changes and the package
+and Referer tests pass. The lockfile makes builds reproducible. If you use
+this as a flake input, run
 <code>nix flake update nix-yt-dlp-auto</code> in your configuration to pick up
 the new pin.
 
