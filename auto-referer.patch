@@ -1,0 +1,80 @@
+diff --git a/yt_dlp/YoutubeDL.py b/yt_dlp/YoutubeDL.py
+index ada3646..ef041d4 100644
+--- a/yt_dlp/YoutubeDL.py
++++ b/yt_dlp/YoutubeDL.py
+@@ -1,5 +1,6 @@
+ import collections
+ import contextlib
++import contextvars
+ import copy
+ import datetime as dt
+ import errno
+@@ -180,6 +181,7 @@ from .utils.networking import (
+     HTTPHeaderDict,
+     clean_headers,
+     clean_proxies,
++    normalize_url,
+     std_headers,
+ )
+ from .version import CHANNEL, ORIGIN, RELEASE_GIT_HEAD, VARIANT, __version__
+@@ -188,6 +190,21 @@ if os.name == 'nt':
+     import ctypes
+ 
+ 
++_auto_referer = contextvars.ContextVar('auto_referer', default=None)
++
++
++def _auto_referer_url(url):
++    if not isinstance(url, str):
++        return None
++    try:
++        parts = urllib.parse.urlsplit(url)
++        if parts.scheme not in ('http', 'https') or not parts.hostname:
++            return None
++        return normalize_url(parts._replace(netloc=parts.netloc.rsplit('@', 1)[-1], fragment='').geturl())
++    except (ValueError, UnicodeError):
++        return None
++
++
+ def _catch_unsafe_extension_error(func):
+     @functools.wraps(func)
+     def wrapper(self, *args, **kwargs):
+@@ -1867,6 +1884,13 @@ class YoutubeDL:
+ 
+     @_handle_extraction_exceptions
+     def __extract_info(self, url, ie, download, extra_info, process):
++        token = _auto_referer.set(_auto_referer_url(url) or _auto_referer.get())
++        try:
++            return self.__extract_with_auto_referer(url, ie, download, extra_info, process)
++        finally:
++            _auto_referer.reset(token)
++
++    def __extract_with_auto_referer(self, url, ie, download, extra_info, process):
+         self._apply_header_cookies(url)
+ 
+         try:
+@@ -2694,6 +2718,11 @@ class YoutubeDL:
+     def _calc_headers(self, info_dict, load_cookies=False):
+         res = HTTPHeaderDict(self.params['http_headers'], info_dict.get('http_headers'))
+         clean_headers(res)
++        if 'Referer' not in res and info_dict['url'].startswith(('http://', 'https://')):
++            referer = (_auto_referer_url(info_dict.get('webpage_url'))
++                       or _auto_referer_url(info_dict.get('original_url')) or _auto_referer.get())
++            if referer:
++                res['Referer'] = referer
+ 
+         if load_cookies:  # For --load-info-json
+             self._load_cookies(res.get('Cookie'), autoscope=info_dict['url'])  # compat
+@@ -4306,6 +4335,12 @@ class YoutubeDL:
+         clean_proxies(proxies=req.proxies, headers=req.headers)
+         clean_headers(req.headers)
+ 
++        referer = _auto_referer.get()
++        if (referer and req.url.startswith(('http://', 'https://'))
++                and 'Referer' not in req.headers and 'Referer' not in self.params['http_headers']):
++            req = req.copy()
++            req.headers['Referer'] = referer
++
+         try:
+             return self._request_director.send(req)
+         except NoSupportingHandlers as e:

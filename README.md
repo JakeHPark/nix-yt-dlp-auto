@@ -1,0 +1,36 @@
+# nix-yt-dlp-auto
+
+A Nix flake that packages yt-dlp with a fallback Referer. Some PeerTube instances
+and media hosts require the video page as the HTTP Referer for requests that
+would otherwise be rejected.
+
+The wrapper checks the headers yt-dlp actually assembles, including headers
+provided by the extractor and options such as <code>--referer</code>. For
+HTTP and HTTPS requests with no Referer, it uses the URL being extracted or the
+video page URL when downloading formats. URL credentials and fragments are
+removed from the generated header. The remaining URL can be sent to media
+hosts and CDNs involved in the download.
+
+## Run
+
+~~~sh
+nix run github:JakeHPark/nix-yt-dlp-auto -- https://example.com/watch/VIDEO
+~~~
+
+For a NixOS or Home Manager configuration, add the flake as an input and put
+<code>inputs.nix-yt-dlp-auto.packages.YOUR_SYSTEM.default</code> in your package
+list. This provides the usual <code>yt-dlp</code> command and accepts its normal
+arguments.
+
+## Updates
+
+Extractors can break when sites change. This flake takes yt-dlp from
+<code>github:NixOS/nixpkgs/nixpkgs-unstable</code> so it can pick up fixes as
+soon as they reach that branch. GitHub Actions checks the branch daily and
+pushes a new lockfile after the package and Referer tests pass. The lockfile
+makes builds reproducible. If you use this as a flake input, run
+<code>nix flake update nix-yt-dlp-auto</code> in your configuration to pick up
+the new pin.
+
+The flake is licensed under [MIT](LICENSE). yt-dlp retains its
+[upstream license](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE).
