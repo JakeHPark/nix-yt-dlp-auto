@@ -1,4 +1,4 @@
-# nix-yt-dlp-auto
+# nix-yt-dlp-auto-referer
 
 A Nix flake that packages yt-dlp with a fallback Referer. Some PeerTube instances
 and media hosts require the video page as the HTTP Referer for requests that
@@ -14,29 +14,29 @@ hosts and CDNs involved in the download.
 ## Run
 
 ~~~sh
-nix run github:JakeHPark/nix-yt-dlp-auto -- https://example.com/watch/VIDEO
+nix run github:JakeHPark/nix-yt-dlp-auto-referer -- https://example.com/watch/VIDEO
 ~~~
 
 For a NixOS or Home Manager configuration, add the flake as an input and put
-<code>inputs.nix-yt-dlp-auto.packages.YOUR_SYSTEM.default</code> in your package
+<code>inputs.nix-yt-dlp-auto-referer.packages.YOUR_SYSTEM.default</code> in your package
 list. This provides the usual <code>yt-dlp</code> command and accepts its normal
 arguments.
 
 ## Nixpkgs overlay
 
-The default overlay exposes `pkgs.yt-dlp-auto` using this flake's nixpkgs
+The default overlay exposes `pkgs.yt-dlp-auto-referer` using this flake's nixpkgs
 pin. In a NixOS module with your flake inputs available, use:
 
 ~~~nix
 { inputs, pkgs, ... }:
 {
-  nixpkgs.overlays = [ inputs.nix-yt-dlp-auto.overlays.default ];
-  environment.systemPackages = [ pkgs.yt-dlp-auto ];
+  nixpkgs.overlays = [ inputs.nix-yt-dlp-auto-referer.overlays.default ];
+  environment.systemPackages = [ pkgs.yt-dlp-auto-referer ];
 }
 ~~~
 
 In a standalone Home Manager configuration, add the same overlay and use
-`home.packages = [ pkgs.yt-dlp-auto ];`.
+`home.packages = [ pkgs.yt-dlp-auto-referer ];`.
 
 ## Updates
 
@@ -46,7 +46,7 @@ soon as they reach that branch. GitHub Actions checks the branch daily and
 updates the lockfile only when the yt-dlp version changes and the package
 and Referer tests pass. The lockfile makes builds reproducible. If you use
 this as a flake input, run
-<code>nix flake update nix-yt-dlp-auto</code> in your configuration to pick up
+<code>nix flake update nix-yt-dlp-auto-referer</code> in your configuration to pick up
 the new pin.
 
 The flake is licensed under [MIT](LICENSE). yt-dlp retains its

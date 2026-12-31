@@ -21,22 +21,22 @@
     in
     {
       overlays.default = _final: prev: {
-        yt-dlp-auto = packageFor prev.stdenv.hostPlatform.system;
+        yt-dlp-auto-referer = packageFor prev.stdenv.hostPlatform.system;
       };
 
       packages = forSystems (system: {
         default = packageFor system;
-        yt-dlp-auto = packageFor system;
+        yt-dlp-auto-referer = packageFor system;
       });
       checks = forSystems (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          yt-dlp-auto = packageFor system;
+          yt-dlp-auto-referer = packageFor system;
         in
         {
-          referer = pkgs.runCommand "yt-dlp-auto-test" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            python ${./tests/referer.py} ${yt-dlp-auto}/bin/yt-dlp
+          referer = pkgs.runCommand "yt-dlp-auto-referer-test" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            python ${./tests/referer.py} ${yt-dlp-auto-referer}/bin/yt-dlp
             touch "$out"
           '';
         }
